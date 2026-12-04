@@ -21,6 +21,7 @@ import com.vaadin.flow.data.validator.EmailValidator;
 import com.vaadin.flow.i18n.LocaleChangeEvent;
 import com.vaadin.flow.i18n.LocaleChangeObserver;
 import com.vaadin.flow.router.Location;
+import com.vaadin.flow.server.Platform;
 import com.vaadin.flow.server.Version;
 import com.vaadin.flow.server.WebBrowser;
 
@@ -240,7 +241,10 @@ public class DefaultFeedbackDialog extends AbstractFeedbackDialog implements Loc
         I18n i18n = new I18n(DefaultFeedbackDialog.class.getPackageName() + ".messages", locale);
 
         Map<String, String> info = new LinkedHashMap<>();
-        info.put(i18n.get("system_info_vaadin"), Version.getFullVersion());
+        // Platform version (e.g. 25.3.5); Version is Flow's own version, which
+        // differs. Fall back to it if the platform version can't be resolved.
+        info.put(i18n.get("system_info_vaadin"),
+                Platform.getVaadinVersion().orElseGet(Version::getFullVersion));
 
         if (ui != null) {
             Location location = ui.getActiveViewLocation();

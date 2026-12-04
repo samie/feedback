@@ -54,7 +54,7 @@
 /* Touch screens: at least 44pt (iOS) / 48dp (Android) tap targets. */
 @media (pointer: coarse) {
     .feedback-dialog vaadin-button {
-        min-height: 48px;
+        --vaadin-button-height: 48px;
         min-width: 48px;
     }
 }
