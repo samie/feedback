@@ -97,6 +97,54 @@ public class FeedbackIT extends AbstractBasePlaywrightIT {
         assertThat(page.getByText("Error feedback:")).containsText("IllegalStateException");
     }
 
+    /**
+     * Types into the message field like a user and presses Enter right away.
+     * Real key presses are needed: setting the value programmatically fires a
+     * change event, which syncs the value and would hide the bug where the
+     * Enter shortcut reached the server before the typed text
+     * (https://github.com/vaadin/flow/issues/7046).
+     */
+    private void typeMessageAndPressEnter(String text) {
+        page.locator("vaadin-text-area textarea").click();
+        page.keyboard().type(text);
+        page.keyboard().press("Enter");
+    }
+
+    @Test
+    @DisplayName("Enter in the simple dialog sends the typed message")
+    void shouldSubmitSimpleDialogWithEnter() {
+        ButtonElement.getByText(page, "Feedback.simple()").click();
+        TextAreaElement.getByLabel(page, "Message").assertVisible();
+
+        typeMessageAndPressEnter("Sent with Enter");
+
+        NotificationElement.getByText(page, "Thank you for your simple feedback!").assertOpen();
+        assertThat(page.getByText("Simple feedback: Sent with Enter")).isVisible();
+    }
+
+    @Test
+    @DisplayName("Enter in the full dialog sends the typed message")
+    void shouldSubmitFullDialogWithEnter() {
+        ButtonElement.getByText(page, "Feedback.normal()").click();
+        TextAreaElement.getByLabel(page, "Message").assertVisible();
+
+        typeMessageAndPressEnter("Sent with Enter");
+
+        NotificationElement.getByText(page, "Thank you for your detailed feedback").assertOpen();
+        assertThat(page.locator("vaadin-dialog[opened]")).hasCount(0);
+    }
+
+    @Test
+    @DisplayName("Enter in the error dialog sends the typed description")
+    void shouldSubmitErrorReportWithEnter() {
+        ButtonElement.getByText(page, "Trigger an error").click();
+        TextAreaElement.getByLabel(page, "What were you doing? (optional)").assertVisible();
+
+        typeMessageAndPressEnter("I clicked the button");
+
+        assertThat(page.getByText("Error feedback:")).containsText("I clicked the button");
+    }
+
     @Test
     @DisplayName("Should omit system information when disabled")
     void shouldOmitSystemInfoWhenDisabled() {

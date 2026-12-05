@@ -18,6 +18,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.validator.EmailValidator;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.i18n.LocaleChangeEvent;
 import com.vaadin.flow.i18n.LocaleChangeObserver;
 import com.vaadin.flow.router.Location;
@@ -140,6 +141,10 @@ public class DefaultFeedbackDialog extends AbstractFeedbackDialog implements Loc
         message.setHelperText(i18n.get("message_helper"));
         message.setMinHeight("120px");
         message.setAutocapitalize(Autocapitalize.SENTENCES);
+        // Sync the typed text before the Enter shortcut submits the form;
+        // with the default ON_CHANGE the server still sees an empty value.
+        // https://github.com/vaadin/flow/issues/7046
+        message.setValueChangeMode(ValueChangeMode.LAZY);
 
         name = new TextField(i18n.get("name"));
         name.setPlaceholder(i18n.get("name_placeholder"));

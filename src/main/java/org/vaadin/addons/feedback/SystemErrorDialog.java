@@ -3,6 +3,7 @@ package org.vaadin.addons.feedback;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.textfield.Autocapitalize;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.data.value.ValueChangeMode;
 
 /**
  * A generic "system error" dialog shown when an unhandled exception occurs.
@@ -56,6 +57,9 @@ public class SystemErrorDialog extends SimpleFeedbackDialog {
         message.setWidthFull();
         message.setMinHeight("6rem");
         message.setAutocapitalize(Autocapitalize.SENTENCES);
+        // Sync the typed text before the Enter shortcut submits the report.
+        // https://github.com/vaadin/flow/issues/7046
+        message.setValueChangeMode(ValueChangeMode.LAZY);
         message.addClassName("feedback-message");
         add(description, message);
     }

@@ -7,6 +7,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.textfield.Autocapitalize;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.data.value.ValueChangeMode;
 
 import java.util.Locale;
 
@@ -82,6 +83,10 @@ public class SimpleFeedbackDialog extends AbstractFeedbackDialog {
         // full-screen dialog on phones.
         message.setMinHeight("10rem");
         message.setAutocapitalize(Autocapitalize.SENTENCES);
+        // Sync the typed text before the Enter shortcut submits the form;
+        // with the default ON_CHANGE the server still sees an empty value.
+        // https://github.com/vaadin/flow/issues/7046
+        message.setValueChangeMode(ValueChangeMode.LAZY);
         message.addClassName("feedback-message");
         add(message);
     }
