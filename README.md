@@ -22,7 +22,7 @@ This component was made as part of my [Vaadin Create 2026](https://vaadin.com/va
         <dependency>
             <groupId>org.vaadin.addons.feedback</groupId>
             <artifactId>feedback</artifactId>
-            <version>1.2.0</version>
+            <version>1.3.2</version>
         </dependency>
 ```
 
@@ -245,8 +245,6 @@ public class MyFeedbackDialog extends SimpleFeedbackDialog {
   Aura on Vaadin 25 and Lumo on the Vaadin 24 baseline. The theme API differs between the
   versions, so the pom picks the folder (`demo.vaadin.sources`). The add-on itself never sets a
   theme; that is up to the application.
-* `assembly/`: packaging configuration for the Vaadin Directory ZIP. There is usually no need to
-  modify these files unless you need extra JAR manifest entries.
 
 ### Running the demo
 
@@ -322,9 +320,15 @@ To run the same test against the Vaadin 24.9 baseline, add `-Pvaadin-24`.
 
 ## Publishing to Vaadin Directory
 
-Releases are made by pushing a tag. The workflow `.github/workflows/publish-directory.yml` takes
-the version from the tag (`v1.2.0` → `1.2.0`; only the tag has the `v`), builds the ZIP, uploads it
-to Vaadin Directory and creates a GitHub Release with the same notes and a link to Directory.
+Releases are made by pushing a tag. The workflow `.github/workflows/publish-directory.yml` uses the
+[vaadin-directory-publish](https://github.com/samie/vaadin-directory-publish) action. The action:
+- takes the version from the tag (`v1.2.0` → `1.2.0`; only the tag has the `v`)
+- runs the standard Maven build
+- packages the jars into a Directory ZIP
+- uploads the ZIP to Vaadin Directory
+- creates a GitHub Release with the same notes and a link to Directory
+
+The pom has no Directory-specific configuration; the action adds the add-on manifest entries.
 The workflow never commits, so `pom.xml` keeps its `-SNAPSHOT` development version.
 
 One-time setup: get the Directory API key for the component and add it as a repository secret:
@@ -356,12 +360,7 @@ the release with `gh release create v1.2.0 --title 1.2.0 --verify-tag` instead.
 
 ### Building the ZIP manually
 
-Set `organization.name` in `pom.xml` to your own name/organization, then:
-
-```
-mvn versions:set -DnewVersion=1.2.0 -DgenerateBackupPoms=false
-mvn clean install -Pdirectory
-```
-
-The package is created as `target/feedback-1.2.0.zip`. To upload it manually, visit
-https://vaadin.com/directory/my-components?uploadNewComponent
+The add-on name, title and vendor in the ZIP come from `artifactId`, `name` and
+`organization.name` in `pom.xml`. To build the ZIP without releasing, see
+[Building the ZIP locally](https://github.com/samie/vaadin-directory-publish#building-the-zip-locally).
+To upload it manually, visit https://vaadin.com/directory/my-components?uploadNewComponent
